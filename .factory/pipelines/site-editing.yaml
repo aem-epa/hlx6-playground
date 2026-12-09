@@ -9,6 +9,7 @@
 #  - The two branches run one after the other (content first, then the code branch): a parallel group holds only agent and
 #    script steps, so a router or a gate cannot sit inside one.
 #  - The planner says whether code is needed; the router `code-change-needed` reads that and picks the route.
+#  - There is no update-pr step and no merge gate: a person merges the PR that open-pr opens. Cheap to add later.
 # MCP access is granted per role: content-editor and cms-reviewer have aemmcp; content-reviewer, developer and reviewer
 # have none. Every agent and router step except build uses the `deep` profile. The pipeline never publishes content live.
 apiVersion: factory/v1
