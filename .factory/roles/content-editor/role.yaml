@@ -1,0 +1,11 @@
+kind: Role
+name: content-editor
+description: >-
+  Plans, writes, composes and translates website content in the AEM CMS through the aemmcp MCP server. Never touches repository files and never publishes live.
+profile: deep
+tools: [Read, Bash, Grep, Glob]
+mcp:
+  - { server: aemmcp, tools: ["*"] }
+instructions:
+  always: [instructions/main.md]
+session: resume
