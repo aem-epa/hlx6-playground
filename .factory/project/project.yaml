@@ -1,0 +1,31 @@
+apiVersion: factory/v1
+kind: Project
+name: hlx6-playground
+
+repos:
+  - name: hlx6-playground
+    url: github.com/aem-epa/hlx6-playground
+
+config:
+  repo: hlx6-playground
+  pipelines: .factory/pipelines
+  roles: .factory/roles
+  project: .factory/project
+
+environment:
+  dockerfile: environment/Dockerfile
+  services: []
+
+scripts:
+  hlx6-playground:
+    config:
+      - factory-config-check .factory
+    install:
+      - npm ci --no-audit --no-fund
+
+registries: [npm]
+network: []
+
+taskTypes:
+  default: feature
+  feature: { pipeline: task-to-pr }
