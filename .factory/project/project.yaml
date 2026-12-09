@@ -23,8 +23,9 @@ scripts:
     install:
       - npm ci --no-audit --no-fund
 
-registries: [npm]
-network: []
+# .npmrc pins @adobe:registry to registry.npmjs.org, so @adobe/* installs bypass
+# any npm mirror and need this domain.
+network: [registry.npmjs.org]
 
 taskTypes:
   default: feature
