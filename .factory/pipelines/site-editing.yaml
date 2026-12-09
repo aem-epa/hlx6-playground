@@ -5,7 +5,8 @@
 #  - both branches meet at `approve`, a gate that stands in for the diagram's Preview step for now; then Acceptance, which
 #    can send the run back to the planner.
 # Decisions about the diagram:
-#  - The diagram labels two boxes "Translate to JP"; the second is read as FR, because paths.json maps en, es, fr and jp.
+#  - The diagram labels two boxes "Translate to JP"; the second is read as FR. English is at the DA site root;
+#    requested translations use the jp, es and fr folders.
 #  - The two branches run one after the other (content first, then the code branch): a parallel group holds only agent and
 #    script steps, so a router or a gate cannot sit inside one.
 #  - The planner says whether code is needed; the router `code-change-needed` reads that and picks the route.
@@ -15,7 +16,7 @@
 apiVersion: factory/v1
 kind: Pipeline
 name: site-editing
-description: "Site editing: plans, writes, checks, composes and translates CMS content for content creators, builds site code when the plan needs it, and ends with an approval gate and an acceptance check."
+description: "Site editing: plans, writes, checks, composes and translates DA content in the hlx6 / SourceBus datastore for aem-epa/hlx6-playground, builds site code when needed, and ends with approval and acceptance."
 
 budgets:
   maxMinutes: 240
@@ -33,8 +34,9 @@ steps:
     outputs: [content-plan]
     budgets: { maxMinutes: 30 }
     prompt: >-
-      Plan the content: read the request and, through aemmcp, the existing pages it touches. Write the content-plan
-      artifact: the target pages as CMS paths under /content/bugbash-sep-2026/en/, the goal and the audience, numbered
+      Plan the content: read the request and, through aemmcp, the existing DA pages in aem-epa/hlx6-playground it
+      touches. Resolve the backend first as your role describes. Write the content-plan artifact: the target pages
+      as site-relative source paths (English at the root, for example tea.html), the goal and the audience, numbered
       content criteria C1, C2, ..., the locales to produce (jp, es, fr), and "code change needed: yes/no" with the reason
       (for example a new or changed block). When feedback is among your inputs (acceptance findings), address every
       finding in the new plan. Change no CMS content and no file.
@@ -67,8 +69,8 @@ steps:
         outputs: [brand-voice-report]
         budgets: { maxMinutes: 20 }
         prompt: >-
-          Check the brand voice. Read existing pages of the site through aemmcp (source locale en, under
-          /content/bugbash-sep-2026/en/) as your reference for the brand's voice, and compare the draft with them: tone,
+          Check the brand voice. Read existing DA pages of aem-epa/hlx6-playground through aemmcp (source locale
+          English, at the site root) as your reference for the brand's voice, and compare the draft with them: tone,
           terminology, person and style. Judge only the voice. List the findings and end with your verdict, pass or fail.
       - id: harm-language
         type: agent
@@ -107,9 +109,11 @@ steps:
     outputs: [composition]
     budgets: { maxMinutes: 40 }
     prompt: >-
-      Compose the pages: create or update every target page of the content plan in the CMS through aemmcp, from the
-      draft, under /content/bugbash-sep-2026/en/. Preview them if aemmcp allows; never publish live. Write the
-      composition artifact: the pages created or updated, with their CMS paths and preview links.
+      Compose the pages: create or update every target page of the content plan in DA through aemmcp, from the
+      draft, in the aem-epa/hlx6-playground hlx6 / SourceBus datastore, with English source documents at the site root.
+      Read source and ETag before an approved update and verify by reading back. Preview them if aemmcp allows;
+      never publish live. Write the composition artifact: the pages created or updated, with their CMS paths and
+      preview links.
 
   - id: translate
     type: parallel
@@ -126,7 +130,7 @@ steps:
         budgets: { maxMinutes: 40 }
         prompt: >-
           Translate every page of the composition to Japanese and write the copies through aemmcp to the same relative
-          path under the jp locale root, as paths.json maps it. Never publish live. Write the translation-jp artifact
+          document path under /jp/ in aem-epa/hlx6-playground. Never publish live. Write the translation-jp artifact
           with the CMS paths you wrote.
       - id: translate-es
         type: agent
@@ -139,7 +143,7 @@ steps:
         budgets: { maxMinutes: 40 }
         prompt: >-
           Translate every page of the composition to Spanish and write the copies through aemmcp to the same relative
-          path under the es locale root, as paths.json maps it. Never publish live. Write the translation-es artifact
+          document path under /es/ in aem-epa/hlx6-playground. Never publish live. Write the translation-es artifact
           with the CMS paths you wrote.
       - id: translate-fr
         type: agent
@@ -152,7 +156,7 @@ steps:
         budgets: { maxMinutes: 40 }
         prompt: >-
           Translate every page of the composition to French and write the copies through aemmcp to the same relative
-          path under the fr locale root, as paths.json maps it. Never publish live. Write the translation-fr artifact
+          document path under /fr/ in aem-epa/hlx6-playground. Never publish live. Write the translation-fr artifact
           with the CMS paths you wrote.
 
   - id: code-change-needed

@@ -1,6 +1,8 @@
-# Contributing to Project Helix
+# Contributing to HLX6 Playground
 
-This project (like almost all of Project Helix) is an Open Development project and welcomes contributions from everyone who finds it useful or lacking.
+This repository contains the code for https://main--hlx6-playground--aem-epa.aem.page/.
+Page content is authored in Document Authoring at https://da.live/#/aem-epa/hlx6-playground
+and stored in hlx6 / SourceBus. See [README.md](README.md) for CMS access and local setup.
 
 ## Code Of Conduct
 
@@ -12,9 +14,8 @@ All third-party contributions to this project must be accompanied by a signed co
 
 ## Things to Keep in Mind
 
-This project uses a **commit then review** process, which means that for approved maintainers, changes can be merged immediately, but will be reviewed by others.
-
-For other contributors, a maintainer of the project has to approve the pull request.
+A human maintainer reviews and merges code changes. CMS edits, previewing, and live publication
+are separate operations; do not publish content live without explicit approval.
 
 # Before You Contribute
 
@@ -31,7 +32,9 @@ In your pull request, outline:
 
 * What the changes intend
 * How they change the existing code
-* If (and what) they breaks
+* Any behavior changes or compatibility concerns
+* A feature-preview URL demonstrating the change:
+  `https://{branch}--hlx6-playground--aem-epa.aem.page/{path}`
 * Start the pull request with the GitHub issue ID, e.g. #123
 
 Lastly, please follow the [pull request template](.github/pull_request_template.md) when submitting a pull request!
@@ -47,27 +50,18 @@ Each commit message that is not part of a pull request:
 
 We enforce a coding styleguide using `eslint`. As part of your build, run `npm run lint` to check if your code is conforming to the style guide. We do the same for every PR in our CI, so PRs will get rejected if they don't follow the style guide.
 
-You can fix some of the issues automatically by running `npx eslint . --fix`.
+Run `npm run lint:js` and `npm run lint:css` separately to see both reports when
+lint fails. Fix issues in changed code without expanding a task into unrelated lint cleanup.
 
-## Commit Message Format
-
-This project uses a structured commit changelog format that should be used for every commit. Use `npm run commit` instead of your usual `git commit` to generate commit messages using a wizard.
-
-```bash
-# either add all changed files
-$ git add -A
-# or selectively add files
-$ git add package.json
-# then commit using the wizard
-$ npm run commit
-```
+Auto-fix commands are `npm run lint:js -- --fix` and `npm run lint:css -- --fix`.
 
 # How Contributions get Reviewed
 
 One of the maintainers will look at the pull request within one week. Feedback on the pull request will be given in writing, in GitHub.
 
-# Release Management
+# Deployment
 
-The project's committers will release to the [Adobe organization on npmjs.org](https://www.npmjs.com/org/adobe).
-Please contact the [Adobe Open Source Advisory Board](https://git.corp.adobe.com/OpenSourceAdvisoryBoard/discuss/issues) to get access to the npmjs organization.
+This is a private npm package, not an npm release. AEM Code Sync serves code from
+GitHub branches. Review changes on their feature-preview URL before merging to `main`.
+The published-content endpoint is https://main--hlx6-playground--aem-epa.aem.live/.
 

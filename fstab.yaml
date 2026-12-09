@@ -1,7 +1,6 @@
-mountpoints:
-  /:
-    url: "https://author-p197706-e2043053.adobeaemcloud.com/bin/franklin.delivery/aem-epa/frescopa-bugbash-sep-2026-1/main"
-    type: "markup"
-    suffix: ".html"
+# Pages are stored directly in hlx6 / SourceBus, not mounted from an AEM author.
+# Authoring: https://da.live/#/aem-epa/hlx6-playground
+# Resolve the CMS API backend as documented in README.md; no external mount is needed.
+mountpoints: {}
 folders:
   /products/: /products/default

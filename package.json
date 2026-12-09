@@ -1,8 +1,8 @@
 {
-  "name": "@adobe/aem-boilerplate-commerce",
+  "name": "hlx6-playground",
   "private": true,
   "version": "1.0.0",
-  "description": "Starter project for Adobe Commerce on Edge Delivery Services",
+  "description": "DA-authored Edge Delivery Services playground with an hlx6 datastore and Adobe Commerce integrations",
   "scripts": {
     "install:dropins": "node build.mjs && node postinstall.js",
     "postinstall": "npm run install:dropins",
@@ -19,14 +19,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hlxsites/aem-boilerplate-commerce.git"
+    "url": "git+https://github.com/aem-epa/hlx6-playground.git"
   },
   "author": "Adobe",
   "license": "Apache License 2.0",
   "bugs": {
-    "url": "https://github.com/hlxsites/aem-boilerplate-commerce/issues"
+    "url": "https://github.com/aem-epa/hlx6-playground/issues"
   },
-  "homepage": "https://github.com/hlxsites/aem-boilerplate-commerce#readme",
+  "homepage": "https://main--hlx6-playground--aem-epa.aem.page/",
   "devDependencies": {
     "@adobe/aem-cli": "^16.5.8",
     "@babel/eslint-parser": "7.27.0",

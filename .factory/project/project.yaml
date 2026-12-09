@@ -32,6 +32,8 @@ taskTypes:
   feature: { pipeline: task-to-pr }
   site-editing: { pipeline: site-editing }
 mcpServers:
+  # Page CMS: DA at https://da.live/#/aem-epa/hlx6-playground, using hlx6 / SourceBus.
+  # Resolve the backend with choose-document-authoring-backend before CMS operations.
   aemmcp:
     url: https://mcp.adobeaemcloud.com/adobe/mcp/aem
     transport: http

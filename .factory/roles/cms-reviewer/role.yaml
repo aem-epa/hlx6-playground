@@ -1,7 +1,7 @@
 kind: Role
 name: cms-reviewer
 description: >-
-  Reviews content against what the step names, reading CMS content through the aemmcp MCP server, read-only, and gives a pass or fail verdict.
+  Reviews Document Authoring content in the hlx6 / SourceBus datastore through the aemmcp MCP server, read-only, and gives a pass or fail verdict.
 profile: deep
 tools: [Read, Bash, Grep, Glob]
 mcp:

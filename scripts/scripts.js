@@ -26,7 +26,7 @@ import {
 } from './experiment-loader.js';
 
 const experimentationConfig = {
-  prodHost: 'frescopa.coffee', // TODO: change domains for different showcases.
+  prodHost: 'main--hlx6-playground--aem-epa.aem.live',
   audiences: {
     mobile: () => window.innerWidth < 600,
     desktop: () => window.innerWidth >= 600,
