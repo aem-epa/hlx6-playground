@@ -1,0 +1,245 @@
+# Site editing: a pipeline for content creators. It follows the attached diagram:
+#  - planner -> writer -> three checks (brand voice, harmful language, content size) that send the draft back to the writer
+#    until it passes -> composer puts the content into the CMS -> translators make the localized pages.
+#  - the code branch (decide, build, review and test, open a PR) is chosen by a router after the content branch.
+#  - both branches meet at `approve`, a gate that stands in for the diagram's Preview step for now; then Acceptance, which
+#    can send the run back to the planner.
+# Decisions about the diagram:
+#  - The diagram labels two boxes "Translate to JP"; the second is read as FR, because paths.json maps en, es, fr and jp.
+#  - The two branches run one after the other (content first, then the code branch): a parallel group holds only agent and
+#    script steps, so a router or a gate cannot sit inside one.
+#  - The planner says whether code is needed; the router `code-change-needed` reads that and picks the route.
+# MCP access is granted per role: content-editor and cms-reviewer have aemmcp; content-reviewer, developer and reviewer
+# have none. Every agent and router step except build uses the `deep` profile. The pipeline never publishes content live.
+apiVersion: factory/v1
+kind: Pipeline
+name: site-editing
+description: "Site editing: plans, writes, checks, composes and translates CMS content for content creators, builds site code when the plan needs it, and ends with an approval gate and an acceptance check."
+
+budgets:
+  maxMinutes: 240
+  maxQuotaPercent: 30
+
+roles: [content-editor, content-reviewer, cms-reviewer, developer, reviewer]
+
+steps:
+  - id: planner
+    type: agent
+    purpose: "Turns the request into a content plan: target pages, goal, audience, numbered criteria, locales, and whether a code change is needed. Reads the CMS."
+    role: content-editor
+    profile: deep
+    inputs: [feedback?]
+    outputs: [content-plan]
+    budgets: { maxMinutes: 30 }
+    prompt: >-
+      Plan the content: read the request and, through aemmcp, the existing pages it touches. Write the content-plan
+      artifact: the target pages as CMS paths under /content/bugbash-sep-2026/en/, the goal and the audience, numbered
+      content criteria C1, C2, ..., the locales to produce (jp, es, fr), and "code change needed: yes/no" with the reason
+      (for example a new or changed block). When feedback is among your inputs (acceptance findings), address every
+      finding in the new plan. Change no CMS content and no file.
+
+  - id: writer
+    type: agent
+    purpose: "Drafts the content for the plan's pages. Reads the CMS."
+    role: content-editor
+    profile: deep
+    inputs: [content-plan, feedback?]
+    outputs: [draft]
+    budgets: { maxMinutes: 30 }
+    prompt: >-
+      Write the draft of the content for every target page of the content plan, meeting each criterion C1, C2, ...
+      You may read existing pages through aemmcp. Put the full draft in the draft artifact, page by page. Do not write
+      to the CMS yet: the composer does. When feedback is among your inputs (the findings of the checks), address every
+      finding.
+
+  - id: content-checks
+    type: parallel
+    purpose: "Three checks of the draft side by side: brand voice, harmful language and content size."
+    steps:
+      - id: brand-voice
+        type: agent
+        purpose: "Checks the draft against the voice of existing pages. Reads the CMS."
+        role: cms-reviewer
+        profile: deep
+        workspace: fresh
+        inputs: [content-plan, draft]
+        outputs: [brand-voice-report]
+        budgets: { maxMinutes: 20 }
+        prompt: >-
+          Check the brand voice. Read existing pages of the site through aemmcp (source locale en, under
+          /content/bugbash-sep-2026/en/) as your reference for the brand's voice, and compare the draft with them: tone,
+          terminology, person and style. Judge only the voice. List the findings and end with your verdict, pass or fail.
+      - id: harm-language
+        type: agent
+        purpose: "Checks the draft for harmful, offensive or exclusionary language. No CMS access."
+        role: content-reviewer
+        profile: deep
+        workspace: fresh
+        inputs: [content-plan, draft]
+        outputs: [harm-language-report]
+        budgets: { maxMinutes: 15 }
+        prompt: >-
+          Check the draft for harmful language: offensive, discriminatory, exclusionary or misleading wording. Judge
+          only that. List the findings and end with your verdict, pass or fail.
+      - id: content-size
+        type: agent
+        purpose: "Checks the draft's size against the plan's criteria. No CMS access."
+        role: content-reviewer
+        profile: deep
+        workspace: fresh
+        inputs: [content-plan, draft]
+        outputs: [content-size-report]
+        budgets: { maxMinutes: 15 }
+        prompt: >-
+          Check the size of the draft: length of each page, headings, paragraphs and any limits the content plan's
+          criteria name. Judge only the size. List the findings and end with your verdict, pass or fail.
+    onFail:
+      goto: writer                     # the findings reach the writer, which resumes its session
+      maxLoops: 3
+
+  - id: composer
+    type: agent
+    purpose: "Puts the checked draft into the CMS as pages. Writes to the CMS."
+    role: content-editor
+    profile: deep
+    inputs: [content-plan, draft]
+    outputs: [composition]
+    budgets: { maxMinutes: 40 }
+    prompt: >-
+      Compose the pages: create or update every target page of the content plan in the CMS through aemmcp, from the
+      draft, under /content/bugbash-sep-2026/en/. Preview them if aemmcp allows; never publish live. Write the
+      composition artifact: the pages created or updated, with their CMS paths and preview links.
+
+  - id: translate
+    type: parallel
+    purpose: "The localized pages made side by side: JP, ES and FR."
+    steps:
+      - id: translate-jp
+        type: agent
+        purpose: "Translates the composed pages to Japanese and writes them to the CMS."
+        role: content-editor
+        profile: deep
+        workspace: fresh
+        inputs: [content-plan, composition]
+        outputs: [translation-jp]
+        budgets: { maxMinutes: 40 }
+        prompt: >-
+          Translate every page of the composition to Japanese and write the copies through aemmcp to the same relative
+          path under the jp locale root, as paths.json maps it. Never publish live. Write the translation-jp artifact
+          with the CMS paths you wrote.
+      - id: translate-es
+        type: agent
+        purpose: "Translates the composed pages to Spanish and writes them to the CMS."
+        role: content-editor
+        profile: deep
+        workspace: fresh
+        inputs: [content-plan, composition]
+        outputs: [translation-es]
+        budgets: { maxMinutes: 40 }
+        prompt: >-
+          Translate every page of the composition to Spanish and write the copies through aemmcp to the same relative
+          path under the es locale root, as paths.json maps it. Never publish live. Write the translation-es artifact
+          with the CMS paths you wrote.
+      - id: translate-fr
+        type: agent
+        purpose: "Translates the composed pages to French and writes them to the CMS."
+        role: content-editor
+        profile: deep
+        workspace: fresh
+        inputs: [content-plan, composition]
+        outputs: [translation-fr]
+        budgets: { maxMinutes: 40 }
+        prompt: >-
+          Translate every page of the composition to French and write the copies through aemmcp to the same relative
+          path under the fr locale root, as paths.json maps it. Never publish live. Write the translation-fr artifact
+          with the CMS paths you wrote.
+
+  - id: code-change-needed
+    type: router
+    purpose: "Decides from the content plan whether site code must change: builds it, or goes on to the approve gate."
+    role: developer
+    profile: deep
+    inputs: [content-plan]
+    outputs: [code-decision]
+    routes: [build, approve]
+    join: approve
+    budgets: { maxMinutes: 10 }
+    prompt: >-
+      Read the content plan's "code change needed" line and its reason, check it against the repository's blocks and
+      scripts, and choose: build when site code must be added or changed (for example a new or changed block), approve
+      when it need not. Write the code-decision artifact with your choice and why.
+
+  - id: build
+    type: agent
+    purpose: "Builds the site code the content plan needs, with its tests, and commits it."
+    role: developer
+    inputs: [content-plan, code-decision, feedback?]
+    outputs: [code-change]
+    budgets: { maxMinutes: 60 }
+    prompt: >-
+      Build the site code the content plan calls for, following the repository's agent files, and commit it on the
+      run's branch. The content plan stands in for the spec: say in the code-change artifact where each part of it is
+      met. When feedback is among your inputs (the review or the tests), address every finding.
+
+  - id: verify-code
+    type: parallel
+    purpose: "A code review and the project's tests of the code change, side by side."
+    steps:
+      - id: code-review
+        type: agent
+        purpose: "Reviews the code change against the content plan and the repository's rules."
+        role: reviewer
+        profile: deep
+        workspace: fresh
+        inputs: [content-plan, code-change]
+        outputs: [review]
+        budgets: { maxMinutes: 30 }
+        prompt: >-
+          Review the code change against the content plan (which stands in for the spec) and the repository's rules,
+          as your role's instructions describe, and end with your verdict.
+      - id: tests
+        type: script
+        purpose: "Runs the project's scripts on the code change (no model); the verdict is pass only if every command passes."
+        run: [install]
+        outputs: [test-report]
+        budgets: { maxMinutes: 40 }
+    onFail:
+      goto: build
+      maxLoops: 3
+
+  - id: open-pr
+    type: agent
+    purpose: "Opens the pull request for the code change; changes no file."
+    role: developer
+    profile: deep
+    inputs: [content-plan, code-change, test-report, review]
+    outputs: [pull-request]
+    budgets: { maxMinutes: 15 }
+    prompt: >-
+      Publish the code change: call publish_changes with the pull request's title and description (what changed and
+      why, how it was verified, the review's verdict), then write the pull-request artifact with what it replied.
+      Change no file on this step.
+
+  # Stands in for the diagram's Preview step for now. Both branches meet here.
+  - id: approve
+    type: gate
+    purpose: "A maintainer looks at the composed and translated pages and the pull request, if any, and approves or sends back."
+    approvers: [maintainer]
+    inputs: [content-plan, composition, translation-jp, translation-es, translation-fr, pull-request?]
+
+  - id: acceptance
+    type: agent
+    purpose: "Checks the pages written to the CMS against the content plan's criteria; a fail returns the run to the planner. Reads the CMS."
+    role: cms-reviewer
+    profile: deep
+    inputs: [content-plan, composition, translation-jp, translation-es, translation-fr, pull-request?]
+    outputs: [acceptance-report]
+    budgets: { maxMinutes: 30 }
+    prompt: >-
+      Accept the work. Read the pages actually written to the CMS through aemmcp, the source pages and each locale
+      (jp, es, fr), and check each criterion C1, C2, ... of the content plan one by one; check the pull request too
+      when there is one. Write the acceptance-report artifact with the findings per criterion and end with your
+      verdict, pass or fail. A fail returns the run to the planner with the findings.
+    onFail:
+      goto: planner
+      maxLoops: 2

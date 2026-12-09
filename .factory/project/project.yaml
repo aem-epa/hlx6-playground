@@ -30,6 +30,7 @@ network: [registry.npmjs.org]
 taskTypes:
   default: feature
   feature: { pipeline: task-to-pr }
+  site-editing: { pipeline: site-editing }
 mcpServers:
   aemmcp:
     url: https://mcp.adobeaemcloud.com/adobe/mcp/aem

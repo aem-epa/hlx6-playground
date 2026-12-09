@@ -1,0 +1,11 @@
+kind: Role
+name: cms-reviewer
+description: >-
+  Reviews content against what the step names, reading CMS content through the aemmcp MCP server, read-only, and gives a pass or fail verdict.
+profile: deep
+tools: [Read, Bash, Grep, Glob]
+mcp:
+  - { server: aemmcp, tools: ["*"] }
+instructions:
+  always: [instructions/main.md]
+session: fresh
