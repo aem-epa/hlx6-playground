@@ -30,3 +30,9 @@ network: [registry.npmjs.org]
 taskTypes:
   default: feature
   feature: { pipeline: task-to-pr }
+mcpServers:
+  aemmcp:
+    url: https://mcp.adobeaemcloud.com/adobe/mcp/aem
+    transport: http
+    auth:
+      kind: oauth
