@@ -1,0 +1,9 @@
+kind: Role
+name: content-reviewer
+description: >-
+  Judges a content draft against one concern named by the step and the content plan's criteria, and gives a pass or fail verdict. Has no CMS access.
+profile: deep
+tools: [Read, Grep, Glob]
+instructions:
+  always: [instructions/main.md]
+session: fresh
