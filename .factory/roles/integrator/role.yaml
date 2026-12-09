@@ -1,0 +1,10 @@
+kind: Role
+name: integrator
+description: >-
+  Merges branches it did not write when the factory's merge stops on conflicts. Called only by an integrate step, and
+  only when a merge has conflicts; a clean merge needs no agent.
+profile: balanced
+tools: [Read, Edit, Write, Bash, Grep, Glob]
+instructions:
+  always: [instructions/main.md]
+session: resume

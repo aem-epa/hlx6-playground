@@ -1,0 +1,165 @@
+# The pipeline a new project's tasks run (M7 T04; decisions T11): the shape of the factory's own task-to-pr. The setup agent copies
+# it to .factory/pipelines/task-to-pr.yaml and replaces the placeholder script names in its two script steps (`slice-scripts` and `scripts`) with the names of
+# the scripts the project defines. A task becomes a tested pull request: a spec a person approves, a plan that splits the work
+# into end-to-end slices (one is the normal answer), each slice built on its own branch with its scripts and a review, a merge,
+# the scripts and an independent review of the merged result, a pull request, and a person's approval of the merge.
+# The build step declares `evidence`: what it ran and what came out, kept with the run. There is no UI review: add one, with a
+# role that looks at the project's pages, when the project has pages.
+apiVersion: factory/v1
+kind: Pipeline
+name: task-to-pr
+
+# The run's caps are a safety net, not a forecast: a run that loops to its limit on every step could use more than 240
+# minutes (each step's cap times its attempts), and reaching the run's cap pauses it for a person, who continues it with a
+# higher cap if the work is worth it. Minutes count only while a runner holds a step's job (gates and waits do not).
+budgets:
+  maxMinutes: 240
+  maxQuotaPercent: 30
+
+roles: [developer, reviewer, integrator]
+
+steps:
+  - id: spec
+    type: agent
+    purpose: "Writes the spec: what changes, how it is tested, the design decisions, numbered acceptance criteria; changes no file."
+    role: developer
+    profile: deep                      # the spec decides the whole run
+    outputs: [spec]
+    # 30: a project's first job on a runner includes building its image from the project's Dockerfile (a few minutes),
+    # which counts toward this step's minutes.
+    budgets: { maxMinutes: 30 }
+    prompt: >-
+      Write the spec: read the repository's design documents and the code the task touches, then write the spec
+      artifact as your role's instructions describe, with numbered acceptance criteria. Change no file and commit
+      nothing on this step.
+
+  - id: approve-spec
+    type: gate
+    purpose: "A maintainer reads the spec and approves it, or sends it back."
+    approvers: [maintainer]
+    inputs: [spec]
+
+  - id: plan
+    type: agent
+    purpose: "Splits the approved spec into end-to-end slices and gives every acceptance criterion one owner; changes no file."
+    role: developer
+    profile: deep                      # the split decides the shape of the build
+    inputs: [spec]
+    outputs: [plan]
+    budgets: { maxMinutes: 20 }
+    prompt: >-
+      Plan the build: read the approved spec and the code it touches, then write the plan artifact as your role's
+      instructions describe: the slices (the split rule: one end-to-end feature each, one slice is the normal answer)
+      in a fenced yaml block, what each delivers, and the owner of every acceptance criterion. Change no file and
+      commit nothing on this step.
+
+  # One end-to-end feature per slice, each on its own branch; a slice that names another in `after` starts from the
+  # integration of the wave before it. Not a UI review per slice: the UI review runs once, in verify.
+  - id: build-slices
+    type: fanout
+    purpose: "Builds each slice of the plan on its own branch, with its scripts and a code review of that slice."
+    over: plan.slices
+    maxItems: 4                        # one slice is the normal answer; the quota is shared
+    steps:
+      - id: build
+        type: agent
+        purpose: "Builds the slice with its tests and documents, and commits it on the slice's branch."
+        role: developer
+        inputs: [spec, plan, feedback?]  # feedback: the findings when the slice's scripts or review, or verify, send it back, or a maintainer's merge-gate comments
+        outputs: [code-change, evidence]
+        budgets: { maxMinutes: 60 }
+        prompt: >-
+          Build your slice (your item) of the approved plan, with its tests and the documents it changes, and commit it
+          on the slice's branch. Build only that slice, and say, for each of its acceptance criteria, where it is met. Write the
+          evidence artifact too: the commands you ran and what they printed, enough for a person to see that it works.
+          When feedback is among your inputs (the scripts, a review or a maintainer's merge-gate comments), address every
+          finding and comment that concerns your slice. Then write the
+          code-change artifact.
+      - id: verify-slice
+        type: parallel
+        purpose: "The project's scripts and a code review of the slice, side by side."
+        steps:
+          - id: slice-scripts
+            type: script
+            purpose: "Runs the project's scripts on the slice's branch (no model); the verdict is pass only if every command passes."
+            run: [install]
+            outputs: [slice-test-report]
+            budgets: { maxMinutes: 40 }
+          - id: slice-review
+            type: agent
+            purpose: "Reviews the slice against the spec, the plan and its acceptance criteria, one by one; does not re-run the scripts."
+            role: reviewer
+            workspace: fresh
+            inputs: [spec, plan, code-change]
+            outputs: [slice-review]
+            budgets: { maxMinutes: 30 }
+            prompt: >-
+              Review your slice (your item) against the spec, the plan and the repository's rules. Go through the
+              slice's acceptance criteria one by one, as your role's instructions describe, and end with your verdict.
+        onFail:
+          goto: build
+          maxLoops: 3
+
+  - id: merge-slices
+    type: integrate
+    purpose: "Merges the slices' branches; the integrator runs only on conflicts, with the spec and the plan in view."
+    from: build-slices
+    role: integrator
+    inputs: [spec, plan]
+    outputs: [merge]
+    budgets: { maxMinutes: 30 }
+
+  - id: verify
+    type: parallel
+    purpose: "Scripts, code review and UI review of the merged result, side by side."
+    steps:
+      - id: scripts
+        type: script
+        purpose: "Runs the project's scripts (no model); the verdict is pass only if every command passes."
+        run: [install]
+        outputs: [test-report]
+        budgets: { maxMinutes: 40 }
+      - id: code-review
+        type: agent
+        purpose: "Reviews the merged result against the spec, the plan and every acceptance criterion; does not re-run the scripts."
+        role: reviewer
+        workspace: fresh               # a clean checkout of the run's branch: it sees committed work only
+        inputs: [spec, plan, code-change, merge]
+        outputs: [review]
+        budgets: { maxMinutes: 30 }
+        prompt: >-
+          Review the merged result against the spec, the plan and the repository's rules. Go through every acceptance
+          criterion, the slices' and the whole's, as your role's instructions describe, and end with your verdict.
+    onFail:
+      goto: build-slices               # the findings reach each slice's build, which resumes its session
+      maxLoops: 3                      # then the run stops and goes to a person with the findings
+
+  - id: publish
+    type: agent
+    purpose: "Opens or updates the pull request; changes no file."
+    role: developer
+    inputs: [spec, plan, code-change, test-report, review]
+    outputs: [pull-request]
+    budgets: { maxMinutes: 15 }
+    prompt: >-
+      Publish the work: call publish_changes with the pull request's title and description, whose "Design
+      decisions" section carries the code change's (or says "None") and which repeats the final review's table of
+      acceptance criteria, then write the pull-request artifact with what it replied. Change no file on this step.
+
+  - id: approve-merge
+    type: gate
+    purpose: "A maintainer approves the merge of the pull request."
+    approvers: [maintainer]
+    inputs: [pull-request, test-report, review]
+
+  # Not in the order of the steps: it runs once the steps are done, when an update of the pull request is due (it
+  # conflicts with its base, a person runs `factory update`, or the merge gate is approved). A clean merge needs no
+  # agent; the integrator resolves conflicts, with the spec and the plan in view. An update that pushed runs verify
+  # again, and one whose integrator resolved conflicts opens the merge gate again.
+  - id: update-pr
+    type: integrate
+    purpose: "Keeps the pull request up to date with its base until it is merged or closed."
+    role: integrator
+    inputs: [spec, plan]
+    update: { verify: verify, gate: approve-merge }
+    budgets: { maxMinutes: 30 }

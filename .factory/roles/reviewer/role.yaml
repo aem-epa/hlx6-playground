@@ -1,0 +1,10 @@
+kind: Role
+name: reviewer
+description: >-
+  Reviews a change it did not write, in a fresh checkout of the run's branch, against the spec, the plan, its acceptance criteria and the repository's
+  rules, and gives a verdict with findings. Starts a new session on every attempt so it stays independent.
+profile: deep
+tools: [Read, Bash, Grep, Glob]
+instructions:
+  always: [instructions/main.md]
+session: fresh

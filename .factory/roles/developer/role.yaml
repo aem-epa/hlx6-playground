@@ -1,0 +1,11 @@
+kind: Role
+name: developer
+description: >-
+  Writes the spec and the plan of a task (acceptance criteria, slices), builds it with its tests and documents on the run's branch, and publishes the pull request. Works in
+  the run's workspace and resumes its session when the work comes back to it.
+profile: balanced
+tools: [Read, Edit, Write, Bash, Grep, Glob]
+instructions:
+  always: [instructions/main.md]
+  onDemand: [instructions/rework.md]
+session: resume

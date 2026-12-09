@@ -1,0 +1,9 @@
+# The model profiles a new project starts with (docs/architecture/agents.md, "Models"): what each profile the roles name means.
+# "New project" saves this as the project's ModelProfiles so the setup run's steps resolve; the setup agent copies it to
+# .factory/project/model-profiles.yaml. Changing a line changes the model of every step that uses that profile.
+apiVersion: factory/v1
+kind: ModelProfiles
+profiles:
+  fast: { provider: copilot, model: claude-haiku-5.5, effort: low }
+  balanced: { provider: copilot, model: claude-sonnet-5.5, effort: medium }
+  deep: { provider: copilot, model: claude-opus-5.5, effort: high }
