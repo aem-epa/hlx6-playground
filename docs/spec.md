@@ -9,7 +9,7 @@ An Edge Delivery Services site with Adobe Commerce integrations, based on aem-bo
 - Authoring: https://da.live/#/aem-epa/hlx6-playground
 - Organization: `aem-epa`; site: `hlx6-playground`.
 - English source documents live at the site root (`index.html`, `nav.html`, `tea.html`), with no AEM `/content/` prefix or `/en/` root. Requested translations use matching relative paths under `/jp/`, `/es/`, and `/fr/`.
-- In the site-editing pipeline the composer writes the English master copy at the site root, and the translators write the locale copies from it.
+- In the site-editing pipeline the composer writes the English master copy at the site root, and the translators write the locale copies from it. The pipeline ends with a preview instance of the run's workspace and a manual approval by a maintainer; there is no acceptance step.
 - Use `aemmcp` API discovery and the `choose-document-authoring-backend` recipe before CMS operations. The detected backend is `sourcebus` and API origin is `https://api.aem.live`; use the returned origin rather than assuming legacy DA storage.
 - SourceBus reads use `/aem-epa/sites/hlx6-playground/source/{path}`. Folder listings end in `/`.
 - Read source and ETag before approved writes and verify them by reading back. Content agents preview only and never publish live.
@@ -23,6 +23,7 @@ An Edge Delivery Services site with Adobe Commerce integrations, based on aem-bo
 
 ## Scripts
 - `install`: `npm ci`. Checks that dependencies and drop-ins install cleanly.
+- `preview`: only starts `aem up` (`npx -y @adobe/aem-cli@16.22.36 up`, pinned as in `package-lock.json`) on 0.0.0.0:3000, proxying the main preview. The site-editing `preview` step runs it; it runs no install and no tests.
 - `npm run lint` runs ESLint and Stylelint and is required by GitHub Actions. Existing lint errors remain; run `npm run lint:js` and `npm run lint:css` separately to see both reports. It is not a Factory pipeline script yet. There are no unit tests or type checker.
 
 ## First tasks

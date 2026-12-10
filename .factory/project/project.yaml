@@ -22,6 +22,8 @@ scripts:
       - factory-config-check .factory
     install:
       - npm ci --no-audit --no-fund
+    preview:
+      - npx -y @adobe/aem-cli@16.22.36 up --no-open --addr 0.0.0.0 --port 3000 --url https://main--hlx6-playground--aem-epa.aem.page/
 
 # .npmrc pins @adobe:registry to registry.npmjs.org, so @adobe/* installs bypass
 # any npm mirror and need this domain. The others serve the UX check (ux-check.cjs): the main preview it compares
