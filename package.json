@@ -28,7 +28,7 @@
   },
   "homepage": "https://main--hlx6-playground--aem-epa.aem.page/",
   "devDependencies": {
-    "@adobe/aem-cli": "^16.5.8",
+    "@adobe/aem-cli": "^16.22.36",
     "@babel/eslint-parser": "7.27.0",
     "@dropins/build-tools": "0.2.0",
     "eslint": "8.57.1",
