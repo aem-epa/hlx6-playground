@@ -202,6 +202,34 @@ steps:
         prompt: >-
           Review the code change against the content plan (which stands in for the spec) and the repository's rules,
           as your role's instructions describe, and end with your verdict.
+
+      - id: ux-review
+        type: agent
+        purpose: "Looks at the pages the code change affects, before and after, and fails on a wrong or broken visible result."
+        role: reviewer
+        profile: deep
+        workspace: fresh
+        inputs: [content-plan, code-change]
+        outputs: [ux-review]
+        budgets: { maxMinutes: 30 }
+        prompt: >-
+          UX-check the code change, as your role's "A UX review" describes. The content plan stands in for the spec.
+          1. If the change touches nothing a visitor sees (read the code-change and the diff), write ux-review with
+          verdict pass and say why, and stop.
+          2. Otherwise run `npm ci --no-audit --no-fund`, then run
+          `node .factory/tools/ux-check.cjs <path>... --out /tmp/ux` on the pages the content plan and the code-change
+          name, with their /jp, /es and /fr versions when the change affects them. The helper shoots each page before
+          (the main preview) and after (your local server) at widths 1440, 768 and 390, and writes pictures, a diff and
+          /tmp/ux/report.json. It never fails on findings: you judge them.
+          3. Look at every picture (before, after, diff, block shots) and read the report.
+          4. Fail if a criterion of the content plan that the code change should meet is visibly missing or wrong; if
+          something changed that nobody asked for; or if there is sideways scroll, content outside its box, a block not
+          loaded or empty, a broken image, or a new console error that the change caused.
+          5. Treat errors from the Commerce sandbox (catalog-service-sandbox.adobe.io, www.aemshop.net,
+          *.adobeaemcloud.com) as notes, not failures.
+          6. Give each finding as: page, width, picture file, what is wrong, and the fix.
+          Write the ux-review artifact (a report with your verdict) and end with your verdict.
+
       - id: tests
         type: script
         purpose: "Runs the project's scripts on the code change (no model); the verdict is pass only if every command passes."
