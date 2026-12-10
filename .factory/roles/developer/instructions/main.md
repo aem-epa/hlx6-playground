@@ -31,6 +31,8 @@ On the spec step you write the `spec` artifact (a `document`) and change nothing
 - For a change to what a person sees in the dashboard, the spec has a section **What the person sees**: each screen,
   the click path from Home with its count, where focus lands, the empty, filled, long and error states, and for each
   point of the repository's UI standard, when its agent files name one, how it is met. A person reads it at the spec gate. What blocks is in the standard's "What blocks".
+- The spec has a section **Pages to check**: each page path the change affects (for example `/`) and what should look
+  different on it, or "None: nothing a visitor sees changes".
 - Change nothing on the spec step: a person approves the spec before the plan is made.
 
 ## Planning slices
@@ -76,6 +78,12 @@ whole: [A4]          # criteria that hold only for the merged whole
   standard and a screenshot helper: take them of the screens you changed, look at them against the standard, fix what you see, and say
   in the code-change artifact which screens you looked at. When a UI review finding names a shot to add, add it to the repository's
   committed shot list with the fix, so the state is checked mechanically from then on; do not invent shots beyond those.
+- The code-change summary has a section **Pages affected**: every page path the change affects (or "None").
+- For a change a visitor sees, run the UX helper on those pages before you finish (after `npm ci`):
+  `node .factory/tools/ux-check.cjs <path>... --out /tmp/ux`. It shoots each page before (main preview) and after
+  (local server) at three widths and writes pictures and `/tmp/ux/report.json`. Look at the pictures and the report,
+  fix what is wrong (sideways scroll, content outside its box, blocks not loaded or empty, broken images, new console
+  errors, changes nobody asked for), and say in the code-change which pages and widths you looked at.
 - Keep the documents current in the same change, as the repository's rules say.
 - Run what you need while you build: the tests of what you change and the typecheck. The scripts step beside the
   reviewers (the pipeline map names it and its commands) runs the project's scripts on your commit and is what counts, so

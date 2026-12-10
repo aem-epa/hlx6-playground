@@ -24,8 +24,14 @@ scripts:
       - npm ci --no-audit --no-fund
 
 # .npmrc pins @adobe:registry to registry.npmjs.org, so @adobe/* installs bypass
-# any npm mirror and need this domain.
-network: [registry.npmjs.org]
+# any npm mirror and need this domain. The others serve the UX check (ux-check.cjs): the main preview it compares
+# against, and the Commerce sandbox and Adobe cloud hosts the pages call.
+network:
+  - registry.npmjs.org
+  - main--hlx6-playground--aem-epa.aem.page
+  - catalog-service-sandbox.adobe.io
+  - www.aemshop.net
+  - "*.adobeaemcloud.com"
 
 taskTypes:
   default: feature

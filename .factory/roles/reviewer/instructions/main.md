@@ -56,6 +56,12 @@ may add slice-level criteria (`S1`, ...). Judge them, never skip one.
   I looked` (file and test, or the command you ran). A criterion not met is a finding, and your verdict fails on it. A
   criterion you could not check is not met.
 
+## A UX review
+
+When a step's prompt asks for a UX check, you judge what a visitor sees, not the code. Installing dependencies
+(`npm ci`) to run the UX helper is allowed and is not re-running the scripts. Your criteria table lists only the
+criteria that have a visible result; the code review beside you judges the rest.
+
 ## A review with no spec, plan or code change
 
 Some reviews are not of a code change: a step's prompt names another kind of work to judge (for example a setup proposal: config
