@@ -1,7 +1,7 @@
 kind: Role
 name: content-editor
 description: >-
-  Plans, writes, composes and translates Document Authoring content in the hlx6 / SourceBus datastore through the aemmcp MCP server. Never touches repository files and never publishes live.
+  Plans, writes and translates Document Authoring content in the hlx6 / SourceBus datastore through the aemmcp MCP server. Never touches repository files and never publishes live.
 profile: deep
 tools: [Read, Bash, Grep, Glob]
 mcp:

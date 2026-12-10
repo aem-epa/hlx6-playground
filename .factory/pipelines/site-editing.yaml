@@ -11,8 +11,8 @@
 #    script steps, so a router or a gate cannot sit inside one.
 #  - The planner says whether code is needed; the router `code-change-needed` reads that and picks the route.
 #  - There is no update-pr step and no merge gate: a person merges the PR that open-pr opens. Cheap to add later.
-# MCP access is granted per role: content-editor and cms-reviewer have aemmcp; content-reviewer, developer and reviewer
-# have none. Every agent and router step except build uses the `deep` profile. The pipeline never publishes content live.
+# MCP access is granted per role: composer, content-editor and cms-reviewer have aemmcp (composer writes the English master
+# copy at the DA site root); content-reviewer, developer and reviewer have none. Every agent and router step except build uses the `deep` profile. The pipeline never publishes content live.
 apiVersion: factory/v1
 kind: Pipeline
 name: site-editing
@@ -22,7 +22,7 @@ budgets:
   maxMinutes: 240
   maxQuotaPercent: 30
 
-roles: [content-editor, content-reviewer, cms-reviewer, developer, reviewer]
+roles: [composer, content-editor, content-reviewer, cms-reviewer, developer, reviewer]
 
 steps:
   - id: planner
@@ -102,18 +102,18 @@ steps:
 
   - id: composer
     type: agent
-    purpose: "Puts the checked draft into the CMS as pages. Writes to the CMS."
-    role: content-editor
+    purpose: "Writes the master copy: puts the checked draft into the CMS as the English source pages at the site root. Writes to the CMS."
+    role: composer
     profile: deep
     inputs: [content-plan, draft]
     outputs: [composition]
     budgets: { maxMinutes: 40 }
     prompt: >-
-      Compose the pages: create or update every target page of the content plan in DA through aemmcp, from the
-      draft, in the aem-epa/hlx6-playground hlx6 / SourceBus datastore, with English source documents at the site root.
-      Read source and ETag before an approved update and verify by reading back. Preview them if aemmcp allows;
-      never publish live. Write the composition artifact: the pages created or updated, with their CMS paths and
-      preview links.
+      Your primary focus is the master copy: create or update every target page of the content plan, from the draft, as
+      English source documents at the site root of the aem-epa/hlx6-playground hlx6 / SourceBus datastore, through
+      aemmcp. Follow your role's rules for the backend, the ETag, the read-back and the preview; never publish live.
+      Write the composition artifact: for each page the source path, created or updated, the read-back result and the
+      preview link.
 
   - id: translate
     type: parallel
