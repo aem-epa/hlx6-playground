@@ -2,8 +2,10 @@
 #  - planner -> writer -> three checks (brand voice, harmful language, content size) that send the draft back to the writer
 #    until it passes -> composer puts the content into the CMS -> translators make the localized pages.
 #  - the code branch (decide, build, review and test, open a PR) is chosen by a router after the content branch.
-#  - both branches meet at `approve`, a gate that stands in for the diagram's Preview step for now; then Acceptance, which
-#    can send the run back to the planner.
+#  - both branches meet at `preview`, which starts a preview instance of the run's workspace (`aem up`, the project's
+#    `preview` script, factory-native preview step); then `approve`, a manual gate, is the last step.
+#  - A send-back at `approve` follows the factory's normal gate send-back with the maintainer's comments; there is no loop
+#    to the planner.
 # Decisions about the diagram:
 #  - The diagram labels two boxes "Translate to JP"; the second is read as FR. English is at the DA site root;
 #    requested translations use the jp, es and fr folders.
@@ -16,7 +18,7 @@
 apiVersion: factory/v1
 kind: Pipeline
 name: site-editing
-description: "Site editing: plans, writes, checks, composes and translates DA content in the hlx6 / SourceBus datastore for aem-epa/hlx6-playground, builds site code when needed, and ends with approval and acceptance."
+description: "Site editing: plans, writes, checks, composes and translates DA content in the hlx6 / SourceBus datastore for aem-epa/hlx6-playground, builds site code when needed, and ends with a preview of the workspace and a manual approval."
 
 budgets:
   maxMinutes: 240
@@ -38,7 +40,7 @@ steps:
       touches. Resolve the backend first as your role describes. Write the content-plan artifact: the target pages
       as site-relative source paths (English at the root, for example tea.html), the goal and the audience, numbered
       content criteria C1, C2, ..., the locales to produce (jp, es, fr), and "code change needed: yes/no" with the reason
-      (for example a new or changed block). When feedback is among your inputs (acceptance findings), address every
+      (for example a new or changed block). When feedback is among your inputs (the maintainer's comments), address every
       finding in the new plan. Change no CMS content and no file.
 
   - id: writer
@@ -161,17 +163,17 @@ steps:
 
   - id: code-change-needed
     type: router
-    purpose: "Decides from the content plan whether site code must change: builds it, or goes on to the approve gate."
+    purpose: "Decides from the content plan whether site code must change: builds it, or goes on to the preview."
     role: developer
     profile: deep
     inputs: [content-plan]
     outputs: [code-decision]
-    routes: [build, approve]
-    join: approve
+    routes: [build, preview]
+    join: preview
     budgets: { maxMinutes: 10 }
     prompt: >-
       Read the content plan's "code change needed" line and its reason, check it against the repository's blocks and
-      scripts, and choose: build when site code must be added or changed (for example a new or changed block), approve
+      scripts, and choose: build when site code must be added or changed (for example a new or changed block), preview
       when it need not. Write the code-decision artifact with your choice and why.
 
   - id: build
@@ -253,26 +255,17 @@ steps:
       why, how it was verified, the review's verdict), then write the pull-request artifact with what it replied.
       Change no file on this step.
 
-  # Stands in for the diagram's Preview step for now. Both branches meet here.
+  - id: preview
+    type: preview
+    purpose: "Starts a preview instance of the run's workspace: the run's site code with the CMS content, for the maintainer to open."
+    run: preview
+    port: 3000
+    ready: 120                         # seconds for aem up to answer
+    ttl: 1440                          # minutes: one day for the maintainer to look
+    outputs: [preview-report]
+
   - id: approve
     type: gate
-    purpose: "A maintainer looks at the composed and translated pages and the pull request, if any, and approves or sends back."
+    purpose: "A maintainer opens the preview and the pull request, if any, looks at the composed and translated pages, and approves or sends back."
     approvers: [maintainer]
-    inputs: [content-plan, composition, translation-jp, translation-es, translation-fr, pull-request?]
-
-  - id: acceptance
-    type: agent
-    purpose: "Checks the pages written to the CMS against the content plan's criteria; a fail returns the run to the planner. Reads the CMS."
-    role: cms-reviewer
-    profile: deep
-    inputs: [content-plan, composition, translation-jp, translation-es, translation-fr, pull-request?]
-    outputs: [acceptance-report]
-    budgets: { maxMinutes: 30 }
-    prompt: >-
-      Accept the work. Read the pages actually written to the CMS through aemmcp, the source pages and each locale
-      (jp, es, fr), and check each criterion C1, C2, ... of the content plan one by one; check the pull request too
-      when there is one. Write the acceptance-report artifact with the findings per criterion and end with your
-      verdict, pass or fail. A fail returns the run to the planner with the findings.
-    onFail:
-      goto: planner
-      maxLoops: 2
+    inputs: [content-plan, composition, translation-jp, translation-es, translation-fr, pull-request?, preview-report]

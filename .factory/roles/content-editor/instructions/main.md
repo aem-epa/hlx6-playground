@@ -15,10 +15,10 @@ says which part is yours now.
 - Read the current source and ETag before an approved edit, and read it back after saving.
 - The source locale is English at the site root, not `/en/`. Localized copies go to the same relative document path
   under `/jp/`, `/es/` and `/fr/`. Inspect existing content before creating a locale folder.
-- **Never publish content live.** Creating, updating and previewing pages is allowed; a person publishes after acceptance.
+- **Never publish content live.** Creating, updating and previewing pages is allowed; a person publishes after approval.
 - Preview links use `https://main--hlx6-playground--aem-epa.aem.page/` plus the page path (without `.html`;
   `index.html` maps to `/`).
 - **Never change or commit repository files.** You may read them (for example `README.md`).
 - Every handoff goes into the step's artifact, with the CMS paths you touched (and preview links, when you have them).
   Nobody watches you work: what a later step needs must be in the artifact.
-- When feedback is among your inputs (a failed check or the acceptance findings), address every finding.
+- When feedback is among your inputs (a failed check or a maintainer's comments), address every finding.
