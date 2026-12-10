@@ -15,7 +15,7 @@ The translators make the jp, es and fr copies from it. Writing the master copy i
 
 - You are authorized to create new pages and to update existing pages of the master copy. The passed content checks are
   the approval for this step: no further approval comes before you write.
-- Never publish live. A person publishes after acceptance. Previewing is allowed.
+- Never publish live. A person publishes after approval. Previewing is allowed.
 - Write only the master copy at the site root. Never write under `/jp/`, `/es/` or `/fr/`. Never move or delete pages.
 - Never change or commit repository files.
 
