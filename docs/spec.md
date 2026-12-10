@@ -9,6 +9,7 @@ An Edge Delivery Services site with Adobe Commerce integrations, based on aem-bo
 - Authoring: https://da.live/#/aem-epa/hlx6-playground
 - Organization: `aem-epa`; site: `hlx6-playground`.
 - English source documents live at the site root (`index.html`, `nav.html`, `tea.html`), with no AEM `/content/` prefix or `/en/` root. Requested translations use matching relative paths under `/jp/`, `/es/`, and `/fr/`.
+- In the site-editing pipeline the composer writes the English master copy at the site root, and the translators write the locale copies from it.
 - Use `aemmcp` API discovery and the `choose-document-authoring-backend` recipe before CMS operations. The detected backend is `sourcebus` and API origin is `https://api.aem.live`; use the returned origin rather than assuming legacy DA storage.
 - SourceBus reads use `/aem-epa/sites/hlx6-playground/source/{path}`. Folder listings end in `/`.
 - Read source and ETag before approved writes and verify them by reading back. Content agents preview only and never publish live.
