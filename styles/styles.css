@@ -659,7 +659,7 @@ body.christmas::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: -1;
   pointer-events: none;
   opacity: 0.8;
   background-image:
@@ -702,7 +702,9 @@ body.christmas main h3 {
   color: var(--christmas-evergreen);
 }
 
-body.christmas main .icon {
-  vertical-align: -0.3em;
+body.christmas main :is(h1, h2, h3) .icon {
+  height: 1em;
+  width: 1em;
+  vertical-align: -0.12em;
   margin: 0 0.15em;
 }

@@ -328,11 +328,18 @@ main .section .cards.christmas .icon {
   vertical-align: -0.3em;
 }
 
-@media (width >= 900px) {
+@media (width >= 600px) {
   main .section .cards.christmas > ul {
-    flex-direction: row;
+    flex-flow: row wrap;
   }
 
+  main .section .cards.christmas > ul > li {
+    flex: 1 1 260px;
+    width: auto;
+  }
+}
+
+@media (width >= 900px) {
   main .section .cards.christmas .cards-card-body {
     margin: 30px 36px 34px;
   }
