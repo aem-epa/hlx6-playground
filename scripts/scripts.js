@@ -243,12 +243,26 @@ function preloadFile(href, as) {
   document.head.appendChild(link);
 }
 
+const LOCALE_LANGS = {
+  jp: 'ja', es: 'es', fr: 'fr', de: 'de',
+};
+
+/**
+ * Returns the document language for a path, from its locale prefix.
+ * @param {string} pathname The page path
+ * @returns {string} language code, 'en' without a supported prefix
+ */
+export function getPageLang(pathname) {
+  const [first] = pathname.split('/').filter(Boolean);
+  return LOCALE_LANGS[first] || 'en';
+}
+
 /**
  * Loads everything needed to get to LCP.
  * @param {Element} doc The container element
  */
 async function loadEager(doc) {
-  document.documentElement.lang = 'en';
+  document.documentElement.lang = getPageLang(window.location.pathname);
   decorateTemplateAndTheme();
 
   await runExperimentation(doc, experimentationConfig);
