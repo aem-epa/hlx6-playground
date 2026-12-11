@@ -5,7 +5,8 @@ description: >-
 profile: deep
 tools: [Read, Grep, Glob]
 mcp:
-  - { server: aemmcp, tools: [lookup-api-spec, read-api, write-api] }
+  - server: aemmcp
+    tools: ["*"]
 instructions:
   always: [instructions/main.md]
 session: fresh
