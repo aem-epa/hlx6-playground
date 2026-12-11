@@ -1,0 +1,11 @@
+kind: Role
+name: publisher
+description: >-
+  Publishes Document Authoring pages of aem-epa/hlx6-playground (hlx6 / SourceBus) live through the aemmcp MCP server, only the pages the task names. Never edits or deletes content and never touches repository files.
+profile: deep
+tools: [Read, Grep, Glob]
+mcp:
+  - { server: aemmcp, tools: [lookup-api-spec, read-api, write-api] }
+instructions:
+  always: [instructions/main.md]
+session: fresh
