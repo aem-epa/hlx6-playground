@@ -1,0 +1,28 @@
+# Publish: puts already-composed DA pages of aem-epa/hlx6-playground live, as the task names them. Separate from
+# site-editing, which never publishes. One step: the publisher publishes and verifies.
+# MCP access: the publisher role has aemmcp's lookup-api-spec, read-api and write-api; never delete-api.
+apiVersion: factory/v1
+kind: Pipeline
+name: publish
+description: "Publish: publishes the DA pages of aem-epa/hlx6-playground that the task names live through aemmcp, and verifies each is live."
+
+budgets:
+  maxMinutes: 30
+  maxQuotaPercent: 10
+
+roles: [publisher]
+
+steps:
+  - id: publish
+    type: agent
+    purpose: "Publishes the pages the task names live through aemmcp and verifies each. Changes publication state only."
+    role: publisher
+    outputs: [publish-report]
+    budgets: { maxMinutes: 30 }
+    prompt: >-
+      Read the task: it names the pages to publish (site-relative source paths such as tea.html, or a folder) and the
+      locales (English at the root, and any of jp, es, fr). Through aemmcp, check each page's source exists, then
+      publish exactly those pages live, no others, as your role describes. Then check each page's live address answers
+      with the new content. Write the publish-report artifact: for each page its source path, its live address,
+      published, skipped (and why) or failed (with the error). If any page failed, say so at the top of the report and
+      finish the step as failed.
