@@ -101,8 +101,9 @@ function buildWorld() {
   const trees = [];
   for (let y = 0; y < h; y += 2) {
     for (let x = 0; x < w; x += 1) {
-      const edge = y === 0 || x === 0 || x === w - 1;
-      if (edge && !road[y][x] && rand() < 0.6) trees.push({ x, y, row: trees.length % 2 });
+      const edge = y > 0 && (x === 0 || x === w - 1);
+      const nearStand = stands.some((s) => Math.abs(s.x - x) <= 2 && Math.abs(s.y - y) <= 2);
+      if (edge && !nearStand && rand() < 0.6) trees.push({ x, y, row: trees.length % 2 });
     }
   }
   return {
@@ -241,7 +242,9 @@ export default async function decorate(block) {
   });
   list.append(items);
 
-  block.append(progress, stage, pad, popup, hint, complete, list);
+  const board = el('div', 'cq-board');
+  board.append(stage, complete, popup);
+  block.append(progress, board, pad, hint, list);
 
   const found = new Set();
   const updateProgress = () => {
@@ -293,7 +296,10 @@ export default async function decorate(block) {
     }
     popupBody.textContent = '';
     const { content } = authored[i];
-    if (content) popupBody.append(...[...content.childNodes].map((n) => n.cloneNode(true)));
+    if (content) {
+      popupBody.append(...[...content.childNodes].map((n) => n.cloneNode(true)));
+      popupBody.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+    }
     popup.hidden = false;
     found.add(i);
     updateProgress();
@@ -513,12 +519,17 @@ export default async function decorate(block) {
   };
 
   const fit = () => {
-    const available = block.clientWidth;
-    const scale = Math.min(3, Math.max(1, Math.floor(available / canvas.width)));
-    canvas.style.width = `${canvas.width * scale}px`;
+    // the whole game, not just its width, must fit the viewport; fall back to a fractional scale
+    // when even 1x is too small for a phone
+    const fitW = block.clientWidth / canvas.width;
+    const fitH = (window.innerHeight - 200) / canvas.height;
+    const max = Math.max(1, Math.min(3, fitW, fitH));
+    const scale = max >= 2 ? Math.floor(max) : Math.max(1, Math.min(fitW, max));
+    canvas.style.width = `${Math.floor(canvas.width * scale)}px`;
   };
   fit();
   new ResizeObserver(fit).observe(block);
+  window.addEventListener('resize', fit);
 
   let visible = false;
   let rafId = 0;
