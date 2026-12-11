@@ -307,7 +307,7 @@ export default async function decorate(block) {
 
   const checkNearby = () => {
     const i = world.stands.findIndex((s, n) => n < total
-      && Math.abs(s.road.x - santa.x) <= 1 && Math.abs(s.road.y - santa.y) <= 1);
+      && Math.abs(s.x - santa.x) <= 1 && Math.abs(s.y - santa.y) <= 1);
     if (i !== active) {
       if (i < 0) dismissed = -1;
       showPopup(i);
@@ -401,7 +401,7 @@ export default async function decorate(block) {
 
   const santaFrame = (now) => {
     const elapsed = now - santa.since;
-    if (santa.moving || held.length) return { row: 1, frame: Math.floor(elapsed / WALK_MS) % 6 };
+    if (santa.moving) return { row: 1, frame: Math.floor(elapsed / WALK_MS) % 6 };
     if (reduceMotion.matches) return { row: 0, frame: 0 };
     let t = elapsed % IDLE_MS.reduce((a, b) => a + b, 0);
     let frame = 0;
@@ -455,6 +455,8 @@ export default async function decorate(block) {
         ),
       });
     });
+    const footX = px * TILE + TILE / 2;
+    const footY = py * TILE + 24;
     world.stands.slice(0, total).forEach((s, i) => {
       if (!known(s.x, s.y)) return;
       const dx = s.x * TILE + TILE / 2 - STAND.w / 2;
@@ -462,6 +464,11 @@ export default async function decorate(block) {
       sprites.push({
         ground: (s.y + 1) * TILE,
         draw: () => {
+          // a stand in front of Santa turns see-through so he is never hidden
+          const hides = footY < (s.y + 1) * TILE
+            && footX + SANTA.w / 2 > dx && footX - SANTA.w / 2 < dx + STAND.w
+            && footY > dy && footY - SANTA.ay < dy + STAND.h;
+          ctx.globalAlpha = hides ? 0.45 : 1;
           ctx.drawImage(
             standsImg,
             loop(STAND_MS) * STAND.w,
@@ -479,11 +486,10 @@ export default async function decorate(block) {
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(authored[i].label, dx + sx + sw / 2, dy + sy + sh / 2 + 0.5, sw);
+          ctx.globalAlpha = 1;
         },
       });
     });
-    const footX = px * TILE + TILE / 2;
-    const footY = py * TILE + 24;
     const { row, frame } = santaFrame(now);
     sprites.push({
       ground: footY,
