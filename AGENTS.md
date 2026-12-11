@@ -14,6 +14,7 @@ The current site is https://main--hlx6-playground--aem-epa.aem.page/. Content is
 - Source paths are site-relative: `index.html`, `nav.html`, `tea.html`. English content lives at `/`, not `/en/` or an AEM `/content/...` root. Requested translations use `/jp/`, `/es/`, and `/fr/` with the same relative document paths.
 - SourceBus document reads use `/aem-epa/sites/hlx6-playground/source/{path}`; folder listings require a trailing slash, including `/aem-epa/sites/hlx6-playground/source/`.
 - Read the existing source and ETag before an approved edit, then read back the saved document. Agents must never publish content live without explicit approval.
+- The `publish` pipeline is the one exception: a person starting a `publish` task is that explicit approval, for exactly the pages the task names.
 - The page datastore is managed by the Edge Delivery site configuration. `fstab.yaml` retains only the product folder mapping; hlx6 / SourceBus does not need an external content mount. The old AEM-only `paths.json` has been removed.
 - Retained Universal Editor models, AEM Content Fragment demo endpoints in `config.json`, and generic site-creator templates are legacy integrations, not this site's page-authoring configuration. See the README's "Retained demo integrations" section.
 
