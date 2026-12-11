@@ -1,0 +1,162 @@
+.christmas-quest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.christmas-quest .cq-progress {
+  margin: 0;
+  font-weight: 700;
+}
+
+.christmas-quest .cq-stage {
+  line-height: 0;
+  max-width: 100%;
+  border: 4px solid var(--christmas-evergreen, #0f3d2e);
+  border-radius: 8px;
+  background: #0d1b2e;
+  overflow: hidden;
+}
+
+.christmas-quest .cq-stage:focus-visible {
+  outline: 3px solid var(--christmas-gold, #d9a441);
+  outline-offset: 2px;
+}
+
+.christmas-quest .cq-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.christmas-quest .cq-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-areas:
+    '. up .'
+    'left down right';
+  gap: 6px;
+}
+
+.christmas-quest .cq-pad button {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  margin: 0;
+  border: 2px solid var(--christmas-evergreen, #0f3d2e);
+  border-radius: 8px;
+  background: var(--christmas-snow, #f7fbfd);
+  color: var(--christmas-cranberry, #9b1c31);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.christmas-quest .cq-pad button:active {
+  background: var(--christmas-ice, #dcecf6);
+}
+
+.christmas-quest .cq-pad-up { grid-area: up; }
+.christmas-quest .cq-pad-left { grid-area: left; }
+.christmas-quest .cq-pad-down { grid-area: down; }
+.christmas-quest .cq-pad-right { grid-area: right; }
+
+.christmas-quest .cq-board {
+  position: relative;
+  max-width: 100%;
+}
+
+.christmas-quest .cq-popup {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  box-sizing: border-box;
+  max-height: 60%;
+  overflow-y: auto;
+  padding: 8px 40px 8px 12px;
+  border: 2px solid var(--christmas-gold, #d9a441);
+  border-radius: 8px;
+  background: var(--christmas-snow, #f7fbfd);
+  line-height: 1.3;
+}
+
+.christmas-quest .cq-popup[hidden],
+.christmas-quest .cq-complete[hidden] {
+  display: none;
+}
+
+.christmas-quest .cq-popup h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.christmas-quest .cq-popup p {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.christmas-quest .cq-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  margin: 0;
+  border: 1px solid var(--christmas-evergreen, #0f3d2e);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--christmas-evergreen, #0f3d2e);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.christmas-quest .cq-hint {
+  margin: 0;
+  text-align: center;
+}
+
+.christmas-quest .cq-complete {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: 8px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--christmas-cranberry, #9b1c31);
+  color: var(--christmas-snow, #f7fbfd);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.christmas-quest .cq-list {
+  width: 100%;
+  max-width: 480px;
+}
+
+.christmas-quest .cq-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.christmas-quest .cq-list li {
+  margin-bottom: 12px;
+}
+
+.christmas-quest .cq-list h3 {
+  margin: 0 0 4px;
+}
+
+.christmas-quest .cq-list p {
+  margin: 0 0 4px;
+}
